@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Xandel — Calculadora Tributária para Médicos PJ</title>
+<style>
+  :root{
+    --navy:#1b202e;
+    --navy-2:#283047;
+    --slate:#3a475c;
+    --blue:#006aa8;
+    --blue-soft:#bec9ff;
+    --gray:#d1d2d7;
+    --muted:#9d9d9d;
+    --line:#e7e9ee;
+    --bg:#f4f6f9;
+    --white:#fff;
+    --ink:#283047;
+    --green:#1f9d62;
+    --green-bg:#e8f6ef;
+    --amber:#b9770a;
+    --red:#c0142b;
+    --shadow:0 1px 2px rgba(27,32,46,.06),0 8px 24px rgba(27,32,46,.08);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px}
+
+  /* Header */
+  header.app{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);
+    color:#fff;padding:26px 0 22px;margin-bottom:26px;
+    border-bottom:3px solid var(--blue);
+  }
+  header.app .wrap{padding-bottom:0}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand .mark{
+    width:42px;height:42px;border-radius:11px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--blue-soft),var(--blue));
+    display:grid;place-items:center;font-weight:800;color:var(--navy);font-size:20px;
+    box-shadow:0 4px 12px rgba(0,106,168,.35);
+  }
+  .brand h1{font-size:20px;font-weight:700;letter-spacing:.2px}
+  .brand p{font-size:13px;color:#c7cdda;margin-top:2px;font-weight:400}
+
+  /* Layout */
+  .grid{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card .hd{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;color:var(--slate);
+    text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:8px}
+  .card .bd{padding:20px}
+
+  /* Inputs */
+  .panel{position:sticky;top:18px}
+  label.field{display:block;margin-bottom:16px}
+  label.field .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600;color:var(--slate);margin-bottom:6px}
+  label.field .lab .opt{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .inp{width:100%;border:1.5px solid var(--gray);border-radius:10px;padding:11px 12px;font-size:15px;color:var(--ink);background:#fbfcfe;transition:border-color .15s,box-shadow .15s}
+  .inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,106,168,.14);background:#fff}
+  .inp.money{font-weight:700}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.4}
+  .seg{display:flex;gap:6px;background:#eef1f6;padding:4px;border-radius:11px}
+  .seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:8px;font-size:13px;font-weight:600;color:var(--slate);cursor:pointer;transition:all .12s}
+  .seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(27,32,46,.12)}
+  .rangewrap{display:flex;align-items:center;gap:10px}
+  .rangewrap input[type=range]{flex:1;accent-color:var(--blue)}
+  .rangewrap .rv{font-weight:700;color:var(--blue);min-width:42px;text-align:right}
+  .reset{width:100%;margin-top:4px;border:1px solid var(--line);background:#fff;color:var(--slate);padding:10px;border-radius:10px;font-weight:600;font-size:13px;cursor:pointer}
+  .reset:hover{background:#f7f9fc}
+
+  /* Recommendation banner */
+  .rec{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--slate) 100%);
+    color:#fff;border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow);
+    display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+    border:1px solid rgba(255,255,255,.06);position:relative;overflow:hidden
+  }
+  .rec::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;
+    background:radial-gradient(circle,rgba(0,106,168,.45),transparent 70%)}
+  .rec .lead{position:relative;z-index:1}
+  .rec .eyebrow{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#a9b2c4;font-weight:600;margin-bottom:7px}
+  .rec .regime{font-size:30px;font-weight:800;line-height:1.1}
+  .rec .sub{font-size:13.5px;color:#cdd3df;margin-top:7px;max-width:430px;line-height:1.45}
+  .rec .econ{position:relative;z-index:1;text-align:right}
+  .rec .econ .small{font-size:12px;color:#a9b2c4;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+  .rec .econ .big{font-size:30px;font-weight:800;color:#fff}
+  .rec .econ .yr{font-size:13px;color:var(--blue-soft);font-weight:600;margin-top:2px}
+  .rec.tie{background:linear-gradient(135deg,#3a475c,#55617a)}
+
+  /* KPI cards */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  @media(max-width:880px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:23px;font-weight:800;color:var(--navy-2);margin-top:6px}
+  .kpi .d{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .kpi.accent{border-top:3px solid var(--green)}
+  .kpi.accent .v{color:var(--green)}
+
+  /* Comparison */
+  .cmp{margin-top:18px}
+  .cmp table{width:100%;border-collapse:collapse;font-size:14px}
+  .cmp th,.cmp td{padding:11px 16px;text-align:right;border-bottom:1px solid var(--line)}
+  .cmp th:first-child,.cmp td:first-child{text-align:left;color:var(--slate);font-weight:600}
+  .cmp thead th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;background:#fafbfd;border-bottom:2px solid var(--line)}
+  .cmp thead th.win{color:var(--green)}
+  .cmp .colhead{font-size:15px;font-weight:800;color:var(--navy-2)}
+  .cmp .colhead .tag{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;margin-top:2px}
+  .cmp tr.final td{border-top:2px solid var(--navy-2);border-bottom:0;font-size:16px;font-weight:800;color:var(--navy-2);padding-top:14px}
+  .cmp td.best{background:var(--green-bg);color:var(--green);font-weight:800}
+  .cmp .barrow td{padding-top:4px;padding-bottom:14px}
+  .bar{height:9px;border-radius:6px;background:#eef1f6;overflow:hidden}
+  .bar > span{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue),#1e88c7)}
+  .bar.win > span{background:linear-gradient(90deg,var(--green),#37b67e)}
+
+  /* Foundation */
+  .found{margin-top:18px}
+  .found .bd{font-size:15px;line-height:1.6;color:var(--ink)}
+  .found .quote{border-left:3px solid var(--blue);padding-left:16px;color:var(--slate)}
+  .found strong{color:var(--navy-2)}
+
+  /* Technical accordion */
+  details.tech{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  details.tech summary{padding:16px 20px;font-weight:700;font-size:14px;color:var(--slate);cursor:pointer;list-style:none;
+    display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.5px}
+  details.tech summary::-webkit-details-marker{display:none}
+  details.tech summary .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
+  details.tech[open] summary .chev{transform:rotate(180deg)}
+  details.tech summary:hover{background:#fafbfd}
+  .tech .bd{padding:4px 20px 20px;border-top:1px solid var(--line)}
+  .diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+  .diag .it{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .diag .it .l{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600}
+  .diag .it .n{font-size:18px;font-weight:800;color:var(--navy-2);margin-top:3px}
+  .diag .it .n small{font-size:12px;color:var(--muted);font-weight:600}
+  .premissas{font-size:13px;line-height:1.7;color:var(--slate)}
+  .premissas h4{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--blue);margin:14px 0 6px}
+  .premissas ul{list-style:none}
+  .premissas li{padding:4px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;gap:14px}
+  .premissas li span:last-child{font-weight:700;color:var(--navy-2);white-space:nowrap}
+
+  /* Governance */
+  .gov{margin-top:20px;background:#fffaf0;border:1px solid #f1e0bd;border-left:4px solid var(--amber);border-radius:10px;padding:14px 18px;font-size:12.5px;color:#7a5a14;line-height:1.55}
+  .gov b{color:#5e450f}
+  .alert{margin-top:14px;border-radius:10px;padding:12px 16px;font-size:13px;font-weight:600;display:none}
+  .alert.show{display:block}
+  .alert.warn{background:#fdecee;border:1px solid #f4c2c8;color:var(--red)}
+
+  /* Actions */
+  .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .btn.primary{background:var(--blue);color:#fff}
+  .btn.primary:hover{background:#005a90}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--slate)}
+  .btn.ghost:hover{background:#f7f9fc}
+
+  footer.app{text-align:center;color:var(--muted);font-size:12px;margin-top:34px;line-height:1.6}
+
+  @media print{
+    body{background:#fff}
+    .panel,.actions,details.tech summary .chev,.reset{display:none!important}
+    header.app{background:var(--navy)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .grid{grid-template-columns:1fr}
+    .card,.kpi,.rec{box-shadow:none;break-inside:avoid}
+    details.tech[open] .bd{display:block}
+  }
+</style>
+</head>
+<body>
+  <header class="app">
+    <div class="wrap brand">
+      <div class="mark">X</div>
+      <div>
+        <h1>Calculadora Tributária — Médicos PJ</h1>
+        <p>Simples Nacional × Lucro Presumido · decisão pela renda líquida final do médico</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap grid">
+    <!-- ===================== INPUTS ===================== -->
+    <aside class="panel">
+      <div class="card">
+        <div class="hd">Dados do médico</div>
+        <div class="bd">
+          <label class="field">
+            <span class="lab">Faturamento mensal</span>
+            <input id="fat" class="inp money" inputmode="numeric" value="R$ 25.000" />
+            <span class="hint">Receita média da PJ por mês.</span>
+          </label>
+
+          <label class="field">
+            <span class="lab">Tipo de serviço</span>
+            <div class="seg" id="tipo">
+              <button data-v="consulta" class="on">Consulta</button>
+              <button data-v="hospitalar">Hospitalar</button>
+              <button data-v="misto">Misto</button>
+            </div>
+            <span class="hint" id="tipoHint">Consultas médicas — Lucro Presumido a 14,33%.</span>
+          </label>
+
+          <label class="field" id="mistoField" style="display:none">
+            <span class="lab">% hospitalar (do faturamento)</span>
+            <div class="rangewrap">
+              <input id="hosp" type="range" min="0" max="100" value="50" />
+              <span class="rv" id="hospv">50%</span>
+            </div>
+            <span class="hint">Parcela elegível ao benefício hospitalar (9%). Restante a 14,33%.</span>
+          </label>
+
+          <label class="field">
+            <span class="lab">Folha mensal <span class="opt">opcional</span></span>
+            <input id="folha" class="inp money" inputmode="numeric" value="R$ 0" />
+            <span class="hint">Salários da PJ, sem o pró-labore. Conta para o Fator R.</span>
+          </label>
+
+          <label class="field">
+            <span class="lab">Pró-labore pretendido <span class="opt">opcional</span></span>
+            <input id="prol" class="inp money" inputmode="numeric" value="R$ 0" />
+            <span class="hint" id="prolHint">Aplica-se só ao Simples (Fator R). No Lucro Presumido não há pró-labore. 0 = automático.</span>
+          </label>
+
+          <button class="reset" id="reset">Restaurar valores padrão</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================== RESULTS ===================== -->
+    <main>
+      <div class="rec" id="rec">
+        <div class="lead">
+          <div class="eyebrow">Regime recomendado</div>
+          <div class="regime" id="recRegime">—</div>
+          <div class="sub" id="recSub">—</div>
+        </div>
+        <div class="econ">
+          <div class="small">Economia mensal</div>
+          <div class="big" id="recEconMes">—</div>
+          <div class="yr" id="recEconAno">—</div>
+        </div>
+      </div>
+
+      <div class="alert warn" id="alertSimples">⚠️ Faturamento anual acima de R$ 4.800.000 — fora do limite do Simples Nacional. Comparativo restrito ao Lucro Presumido.</div>
+
+      <div class="kpis">
+        <div class="kpi accent"><div class="k">Economia mensal</div><div class="v" id="kEconMes">—</div><div class="d">vs. o outro regime</div></div>
+        <div class="kpi accent"><div class="k">Economia anual</div><div class="v" id="kEconAno">—</div><div class="d">12 meses</div></div>
+        <div class="kpi"><div class="k">Líquido no bolso / mês</div><div class="v" id="kLiqMes">—</div><div class="d">regime recomendado</div></div>
+        <div class="kpi"><div class="k">Líquido no bolso / ano</div><div class="v" id="kLiqAno">—</div><div class="d">regime recomendado</div></div>
+      </div>
+
+      <div class="card cmp">
+        <div class="hd">Comparativo lado a lado</div>
+        <div class="bd" style="padding:0">
+          <table>
+            <thead>
+              <tr>
+                <th>Indicador</th>
+                <th id="hSimples" class="colhead">Simples Nacional<span class="tag" id="hSimplesTag">—</span></th>
+                <th id="hLP" class="colhead">Lucro Presumido<span class="tag" id="hLPTag">—</span></th>
+              </tr>
+            </thead>
+            <tbody id="cmpBody"><!-- filled by JS --></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card found">
+        <div class="hd">Fundamentação</div>
+        <div class="bd"><p class="quote" id="fund">—</p></div>
+      </div>
+
+      <details class="tech">
+        <summary>Memória de cálculo & premissas <span class="chev">▾</span></summary>
+        <div class="bd">
+          <div class="diag">
+            <div class="it"><div class="l">Fator R</div><div class="n" id="dFatorR">—</div></div>
+            <div class="it"><div class="l">Anexo do Simples</div><div class="n" id="dAnexo">—</div></div>
+            <div class="it"><div class="l">Alíquota efetiva Simples</div><div class="n" id="dAliq">—</div></div>
+            <div class="it"><div class="l">RBT12 projetado</div><div class="n" id="dRbt">—</div></div>
+            <div class="it"><div class="l">Pró-labore Simples</div><div class="n" id="dProlS">—</div></div>
+            <div class="it"><div class="l">Pró-labore Lucro Presumido</div><div class="n" id="dProlL">—</div></div>
+          </div>
+          <p class="hint" id="dProlNote" style="margin-bottom:10px"></p>
+          <div class="premissas">
+            <h4>Premissas tributárias (atualizar por mudança legal)</h4>
+            <ul>
+              <li><span>Lucro Presumido — Consulta (Salvador, ISS 3% incluso)</span><span>14,33%</span></li>
+              <li><span>Lucro Presumido — Hospitalar (base reduzida, se elegível)</span><span>9,00%</span></li>
+              <li><span>Fator R mínimo p/ Anexo III</span><span>28%</span></li>
+              <li><span>INSS sócio no Simples (sobre pró-labore, até o teto)</span><span>11%</span></li>
+              <li><span>Teto INSS 2026</span><span>R$ 8.475,55</span></li>
+              <li><span>IRPF 2026 — isenção até / redução até</span><span>R$ 5.000 / R$ 7.350</span></li>
+              <li><span>Limite anual do Simples Nacional</span><span>R$ 4.800.000</span></li>
+            </ul>
+            <h4>Hipóteses & limitações</h4>
+            <p style="font-weight:400;color:var(--slate)">
+              Modelo de tendência baseado nas premissas operacionais da Xandel para Salvador.
+              No <b>Simples</b>, a CPP (INSS patronal) está embutida no DAS e há pró-labore (com INSS do sócio de 11% e IRPF) — usado para atingir o Fator R de 28%.
+              No <b>Lucro Presumido</b>, o modelo considera <b>distribuição integral de lucros</b>, sem pró-labore e sem INSS (patronal ou do sócio); um pró-labore informado, quando houver, aplica-se apenas ao Simples.
+              "Misto" pode, na prática, exigir segregação da receita por serviço. O benefício hospitalar (9%) depende de elegibilidade no caso concreto.
+              A distribuição de lucros isenta exige escrituração contábil regular.
+            </p>
+          </div>
+        </div>
+      </details>
+
+      <div class="gov">
+        <b>Aviso de governança.</b> Simulação baseada na legislação vigente e nas premissas informadas. A validação final deve ser realizada por profissional tributário responsável. Esta ferramenta <b>não emite parecer</b> jurídico, contábil ou previdenciário definitivo. Atualizar periodicamente: tabelas do Simples Nacional, IRPF, teto do INSS, salário mínimo, ISS municipal e o entendimento sobre o benefício hospitalar.
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        <button class="btn ghost" id="copyBtn">📋 Copiar resumo</button>
+      </div>
+    </main>
+  </div>
+
+  <footer class="app wrap">
+    Xandel · Calculadora Tributária para Médicos PJ — uso operacional interno. Versão de simulação.
+  </footer>
+
+<script>
+"use strict";
+/* ============================================================
+   PREMISSAS (espelham as planilhas Xandel — fonte única)
+   ============================================================ */
+const P = {
+  tetoINSS: 8475.55,
+  inssSocio: 0.11,
+  fatorRmin: 0.28,
+  limiteSimples: 4_800_000,
+  salarioMin: 1518,
+  cargaLP: { consulta: 0.1433, hospitalar: 0.09 },
+  irpfIsencao: 5000,
+  irpfReducaoAte: 7350,
+  // Tabela Simples Nacional — [RBT12 mínimo, alíquota nominal, parcela a deduzir]
+  anexoIII: [
+    [0, 0.06, 0],[180000.01, 0.112, 9360],[360000.01, 0.135, 17640],
+    [720000.01, 0.16, 35640],[1800000.01, 0.21, 125640],[3600000.01, 0.33, 648000]
+  ],
+  anexoV: [
+    [0, 0.155, 0],[180000.01, 0.18, 4500],[360000.01, 0.195, 9900],
+    [720000.01, 0.205, 17100],[1800000.01, 0.23, 62100],[3600000.01, 0.305, 540000]
+  ]
+};
+
+/* ============================ helpers ============================ */
+const fmtBRL = n => "R$ " + (Math.round(n*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtBRL0 = n => "R$ " + Math.round(n).toLocaleString("pt-BR");
+const pct = n => (n*100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) + "%";
+const parseMoney = s => { const d = String(s).replace(/[^\d,.-]/g,"").replace(/\.(?=\d{3}(\D|$))/g,"").replace(",","."); const v = parseFloat(d); return isNaN(v)?0:Math.max(0,v); };
+
+function faixaSimples(rbt12, tabela){
+  let row = tabela[0];
+  for(const r of tabela){ if(rbt12 >= r[0]) row = r; }
+  return row; // [min, aliqNom, deduzir]
+}
+function aliquotaEfetivaSimples(rbt12, anexo){
+  const tabela = anexo === "III" ? P.anexoIII : P.anexoV;
+  const [,aliqNom,deduz] = faixaSimples(rbt12, tabela);
+  if(rbt12 <= 0) return aliqNom;
+  return Math.max(0, (rbt12*aliqNom - deduz)/rbt12);
+}
+// IRPF 2026: tabela progressiva mensal + redução/isenção
+function irpf2026(base){
+  let normal;
+  if(base <= 2428.80) normal = 0;
+  else if(base <= 2826.65) normal = base*0.075 - 182.16;
+  else if(base <= 3751.05) normal = base*0.15 - 394.16;
+  else if(base <= 4664.68) normal = base*0.225 - 675.49;
+  else normal = base*0.275 - 908.73;
+  normal = Math.max(0, normal);
+  let reducao;
+  if(base <= P.irpfIsencao) reducao = normal;                          // isento
+  else if(base <= P.irpfReducaoAte) reducao = Math.max(0, 978.62 - 0.133145*base); // redução gradual
+  else reducao = 0;
+  return Math.max(0, normal - reducao);
+}
+
+/* ============================ núcleo ============================ */
+function calcular(inp){
+  const fat = inp.fat, folha = inp.folha;
+  const rbt12 = fat*12;
+  const foraSimples = rbt12 > P.limiteSimples;
+
+  // carga LP conforme tipo
+  const h = inp.tipo === "hospitalar" ? 1 : inp.tipo === "consulta" ? 0 : inp.hosp/100;
+  const cargaLP = P.cargaLP.consulta*(1-h) + P.cargaLP.hospitalar*h;
+
+  // ---- pró-labore ----
+  // Simples: mínimo para atingir Fator R 28% considerando a folha
+  const necessario = Math.max(0, fat*P.fatorRmin - folha);
+  let prolSimplesAuto = necessario > 0 ? Math.max(P.salarioMin, necessario) : P.salarioMin;
+  prolSimplesAuto = Math.min(prolSimplesAuto, fat);
+
+  const prolInformado = inp.prol > 0 ? inp.prol : null;
+  const prolS = prolInformado ?? prolSimplesAuto;  // pró-labore só existe no Simples (Fator R)
+
+  // ---- Simples ----
+  const fatorR = fat > 0 ? (folha + prolS)/fat : 0;
+  const anexo = foraSimples ? "—" : (fatorR >= P.fatorRmin ? "III" : "V");
+  const aliqEf = foraSimples ? 0 : aliquotaEfetivaSimples(rbt12, anexo);
+  const S = regime({
+    receita: fat, prolabore: prolS, impPJ: foraSimples ? 0 : fat*aliqEf,
+    inssPatronal: 0  // CPP embutida no DAS
+  });
+
+  // ---- Lucro Presumido (tipo informado) ----
+  // Modelo Xandel: SEM pró-labore e SEM INSS (patronal/sócio) — distribuição integral de lucros.
+  const L = regime({
+    receita: fat, prolabore: 0, impPJ: fat*cargaLP, inssPatronal: 0
+  });
+
+  // recomendação pela renda líquida final
+  let melhor, recRegime, recSub;
+  if(foraSimples){ melhor = "LP"; recRegime = "Lucro Presumido"; }
+  else if(S.rendaLiquida >= L.rendaLiquida){ melhor = "S"; recRegime = "Simples Nacional"; }
+  else { melhor = "LP"; recRegime = "Lucro Presumido"; }
+
+  const venc = melhor === "S" ? S : L, perd = melhor === "S" ? L : S;
+  const econMes = foraSimples ? 0 : Math.abs(S.rendaLiquida - L.rendaLiquida);
+  const tipoLabel = inp.tipo === "consulta" ? "Consulta" : inp.tipo === "hospitalar" ? "Hospitalar" : "Misto";
+
+  return {
+    foraSimples, S, L, melhor, recRegime, venc, perd, econMes, econAno: econMes*12,
+    fatorR, anexo, aliqEf, rbt12, cargaLP, prolS, prolInformado, prolSimplesAuto, tipoLabel,
+    diffPct: perd.rendaLiquida>0 ? (venc.rendaLiquida-perd.rendaLiquida)/perd.rendaLiquida : 0
+  };
+}
+
+// monta um regime a partir dos brutos
+function regime({receita, prolabore, impPJ, inssPatronal}){
+  const inssSocio = Math.min(prolabore, P.tetoINSS)*P.inssSocio;
+  const baseIRPF = Math.max(0, prolabore - inssSocio);
+  const irpf = irpf2026(baseIRPF);
+  const custoPF = inssSocio + irpf;
+  const prolLiquido = prolabore - inssSocio - irpf;
+  const lucroDistrib = Math.max(0, receita - impPJ - inssPatronal - prolabore);
+  const rendaLiquida = prolLiquido + lucroDistrib;
+  return {receita, prolabore, impPJ, inssPatronal, inssSocio, irpf, custoPF, prolLiquido, lucroDistrib, rendaLiquida};
+}
+
+/* ============================ render ============================ */
+function render(){
+  const inp = {
+    fat: parseMoney($("#fat").value),
+    folha: parseMoney($("#folha").value),
+    prol: parseMoney($("#prol").value),
+    tipo: state.tipo,
+    hosp: state.hosp
+  };
+  const r = calcular(inp);
+
+  // banner
+  $("#alertSimples").classList.toggle("show", r.foraSimples);
+  $("#recRegime").textContent = r.recRegime;
+  const tie = !r.foraSimples && Math.abs(r.S.rendaLiquida - r.L.rendaLiquida) < 1;
+  $("#rec").classList.toggle("tie", tie);
+  $("#recEconMes").textContent = fmtBRL(r.econMes);
+  $("#recEconAno").textContent = fmtBRL(r.econAno) + " / ano";
+  $("#recSub").textContent = r.foraSimples
+    ? "Faturamento acima do limite do Simples — análise feita no Lucro Presumido."
+    : tie ? "Os dois regimes geram renda líquida praticamente igual neste cenário."
+    : `Maior renda líquida final do médico (${pct(r.diffPct)} acima do outro regime).`;
+
+  // KPIs
+  $("#kEconMes").textContent = fmtBRL(r.econMes);
+  $("#kEconAno").textContent = fmtBRL(r.econAno);
+  $("#kLiqMes").textContent = fmtBRL(r.venc.rendaLiquida);
+  $("#kLiqAno").textContent = fmtBRL(r.venc.rendaLiquida*12);
+
+  // headers comparativo
+  $("#hSimplesTag").textContent = r.foraSimples ? "Indisponível" : "Anexo " + r.anexo + " · " + pct(r.aliqEf);
+  $("#hLPTag").textContent = r.tipoLabel + " · " + pct(r.cargaLP);
+  $("#hSimples").classList.toggle("win", r.melhor === "S");
+  $("#hLP").classList.toggle("win", r.melhor === "LP");
+
+  // linhas comparativo
+  const wS = r.melhor === "S", wL = r.melhor === "LP";
+  const cell = (v, win) => `<td class="${win?'best':''}">${v}</td>`;
+  const na = '<span style="color:var(--muted)">—</span>';  // não se aplica no Lucro Presumido
+  const rows = [
+    ["Receita mensal", fmtBRL(r.S.receita), fmtBRL(r.L.receita)],
+    ["Impostos da PJ", fmtBRL(r.S.impPJ), fmtBRL(r.L.impPJ)],
+    ["INSS patronal", fmtBRL(r.S.inssPatronal), na],
+    ["INSS do sócio", fmtBRL(r.S.inssSocio), na],
+    ["IRPF sobre pró-labore", fmtBRL(r.S.irpf), na],
+    ["Pró-labore bruto", fmtBRL(r.S.prolabore), na],
+    ["Lucros distribuíveis", fmtBRL(r.S.lucroDistrib), fmtBRL(r.L.lucroDistrib)],
+  ];
+  let html = "";
+  for(const [lab,vs,vl] of rows){
+    const colS = r.foraSimples ? "—" : vs;
+    html += `<tr><td>${lab}</td>${cell(colS,false)}${cell(vl,false)}</tr>`;
+  }
+  // renda líquida final + barras
+  const colSfinal = r.foraSimples ? "—" : fmtBRL(r.S.rendaLiquida);
+  html += `<tr class="final"><td>Renda líquida final / mês</td>${cell(colSfinal,wS)}${cell(fmtBRL(r.L.rendaLiquida),wL)}</tr>`;
+  const maxRL = Math.max(r.S.rendaLiquida, r.L.rendaLiquida, 1);
+  const bar = (val, win, off) => off ? "" :
+    `<div class="bar ${win?'win':''}"><span style="width:${Math.max(2,val/maxRL*100)}%"></span></div>`;
+  html += `<tr class="barrow"><td></td><td>${bar(r.S.rendaLiquida,wS,r.foraSimples)}</td><td>${bar(r.L.rendaLiquida,wL,false)}</td></tr>`;
+  html += `<tr><td>Renda líquida final / ano</td>${cell(r.foraSimples?"—":fmtBRL(r.S.rendaLiquida*12),wS)}${cell(fmtBRL(r.L.rendaLiquida*12),wL)}</tr>`;
+  $("#cmpBody").innerHTML = html;
+
+  // fundamentação
+  $("#fund").innerHTML = fundamentacao(r);
+
+  // técnica
+  $("#dFatorR").innerHTML = r.foraSimples ? "—" : pct(r.fatorR) + ` <small>(${r.fatorR>=P.fatorRmin?"≥ 28% → Anexo III":"< 28% → Anexo V"})</small>`;
+  $("#dAnexo").textContent = r.foraSimples ? "Fora do Simples" : "Anexo " + r.anexo;
+  $("#dAliq").textContent = r.foraSimples ? "—" : pct(r.aliqEf);
+  $("#dRbt").textContent = fmtBRL0(r.rbt12);
+  $("#dProlS").textContent = fmtBRL(r.prolS);
+  $("#dProlL").textContent = "Não há";
+  $("#dProlNote").textContent = r.prolInformado
+    ? "Pró-labore informado manualmente — aplicado apenas ao Simples (no Lucro Presumido não há pró-labore)."
+    : `Pró-labore automático no Simples = mínimo p/ Fator R 28% (${fmtBRL(r.prolSimplesAuto)}). No Lucro Presumido não há pró-labore: o médico distribui o lucro integralmente.`;
+
+  lastSummary = textoResumo(r);
+}
+
+function fundamentacao(r){
+  if(r.foraSimples){
+    return `Com faturamento anual de <strong>${fmtBRL0(r.rbt12)}</strong>, a empresa está <strong>fora do limite do Simples Nacional</strong> (R$ 4,8 mi). A análise considera o <strong>Lucro Presumido</strong> (${r.tipoLabel.toLowerCase()}, carga ${pct(r.cargaLP)}), com renda líquida final estimada de <strong>${fmtBRL(r.L.rendaLiquida)}/mês</strong>.`;
+  }
+  const tie = Math.abs(r.S.rendaLiquida - r.L.rendaLiquida) < 1;
+  if(tie){
+    return `Para o faturamento informado e atividade de <strong>${r.tipoLabel.toLowerCase()}</strong>, os dois regimes resultam em renda líquida praticamente <strong>equivalente</strong>. A escolha pode considerar simplicidade operacional, obrigações acessórias e perspectiva de crescimento.`;
+  }
+  const lado = r.melhor === "S"
+    ? `o <strong>Simples Nacional</strong> (Anexo ${r.anexo}, alíquota efetiva ${pct(r.aliqEf)})`
+    : `o <strong>Lucro Presumido</strong> (carga ${pct(r.cargaLP)})`;
+  return `Para o faturamento informado e atividade de <strong>${r.tipoLabel.toLowerCase()}</strong>, ${lado} gera renda líquida final <strong>${pct(r.diffPct)} superior</strong> ao outro regime — uma diferença de <strong>${fmtBRL(r.econMes)}/mês</strong> (${fmtBRL(r.econAno)}/ano) no bolso do médico. A recomendação considera Fator R, anexo aplicável, INSS, IRPF 2026 e lucro distribuível — e não apenas o menor imposto da empresa.`;
+}
+
+function textoResumo(r){
+  const L = [];
+  L.push("XANDEL — Simulação Tributária (Médico PJ)");
+  L.push("Regime recomendado: " + r.recRegime);
+  if(!r.foraSimples){
+    L.push("Economia mensal: " + fmtBRL(r.econMes) + "  |  anual: " + fmtBRL(r.econAno));
+    L.push("Simples Nacional — renda líquida: " + fmtBRL(r.S.rendaLiquida) + "/mês (Anexo " + r.anexo + ", " + pct(r.aliqEf) + ")");
+  }
+  L.push("Lucro Presumido (" + r.tipoLabel + ") — renda líquida: " + fmtBRL(r.L.rendaLiquida) + "/mês (carga " + pct(r.cargaLP) + ")");
+  L.push("Líquido no bolso do regime recomendado: " + fmtBRL(r.venc.rendaLiquida) + "/mês  ·  " + fmtBRL(r.venc.rendaLiquida*12) + "/ano");
+  L.push("");
+  L.push("Simulação baseada na legislação vigente e nas premissas Xandel. Validação final por profissional tributário responsável. Não constitui parecer.");
+  return L.join("\n");
+}
+
+/* ============================ UI wiring ============================ */
+const $ = s => document.querySelector(s);
+const state = { tipo: "consulta", hosp: 50 };
+let lastSummary = "";
+
+// formata campo monetário ao sair
+function bindMoney(sel){
+  const el = $(sel);
+  el.addEventListener("input", render);
+  el.addEventListener("blur", () => { const v = parseMoney(el.value); el.value = v>0 ? fmtBRL0(v) : "R$ 0"; render(); });
+  el.addEventListener("focus", () => { const v = parseMoney(el.value); el.value = v>0 ? String(v).replace(".",",") : ""; });
+}
+["#fat","#folha","#prol"].forEach(bindMoney);
+
+// tipo de serviço
+document.querySelectorAll("#tipo button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll("#tipo button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    state.tipo = b.dataset.v;
+    $("#mistoField").style.display = state.tipo === "misto" ? "block" : "none";
+    const hints = {
+      consulta:"Consultas médicas — Lucro Presumido a 14,33%.",
+      hospitalar:"Serviços hospitalares elegíveis — Lucro Presumido a 9% (base reduzida).",
+      misto:"Combinação de consulta e serviço hospitalar — defina a parcela hospitalar abaixo."
+    };
+    $("#tipoHint").textContent = hints[state.tipo];
+    render();
+  });
+});
+$("#hosp").addEventListener("input", e=>{ state.hosp = +e.target.value; $("#hospv").textContent = state.hosp + "%"; render(); });
+
+$("#reset").addEventListener("click", ()=>{
+  $("#fat").value="R$ 25.000"; $("#folha").value="R$ 0"; $("#prol").value="R$ 0";
+  state.tipo="consulta"; state.hosp=50; $("#hosp").value=50; $("#hospv").textContent="50%";
+  document.querySelectorAll("#tipo button").forEach(x=>x.classList.toggle("on", x.dataset.v==="consulta"));
+  $("#mistoField").style.display="none"; $("#tipoHint").textContent="Consultas médicas — Lucro Presumido a 14,33%.";
+  render();
+});
+
+$("#copyBtn").addEventListener("click", ()=>{
+  navigator.clipboard?.writeText(lastSummary).then(()=>{
+    const b=$("#copyBtn"); const t=b.textContent; b.textContent="✅ Copiado!"; setTimeout(()=>b.textContent=t,1600);
+  });
+});
+
+render();
+</script>
+</body>
+</html>
